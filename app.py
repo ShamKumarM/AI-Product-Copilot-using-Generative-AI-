@@ -112,8 +112,15 @@ with st.sidebar:
     st.info("💡 Make sure your `GEMINI_API_KEY` is set in the `.env` file before generating.")
 
 if generate_btn:
-    if not os.getenv("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY") == "your_gemini_api_key_here":
-        st.error("⚠️ GEMINI_API_KEY is missing or invalid. Please update the `.env` file.")
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        try:
+            api_key = st.secrets["GEMINI_API_KEY"]
+        except Exception:
+            pass
+            
+    if not api_key or api_key == "your_gemini_api_key_here":
+        st.error("⚠️ GEMINI_API_KEY is missing or invalid. Please update the `.env` file or Streamlit Secrets.")
     else:
         with st.status("🧠 AI is analyzing your idea and generating documents...", expanded=True) as status:
             try:

@@ -8,7 +8,14 @@ load_dotenv(override=True)
 def get_llm():
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise ValueError("GEMINI_API_KEY not found in environment variables.")
+        try:
+            import streamlit as st
+            api_key = st.secrets["GEMINI_API_KEY"]
+        except Exception:
+            pass
+            
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY not found in environment variables or Streamlit secrets.")
     # Use gemini-2.5-flash.
     return ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=api_key, temperature=0.7)
 
